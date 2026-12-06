@@ -1,0 +1,41 @@
+<?php
+
+return [
+    'required' => 'حقل :attribute مطلوب.',
+    'email' => 'اكتب بريدًا إلكترونيًا صحيحًا في :attribute.',
+    'unique' => ':attribute مسجل بالفعل.',
+    'min' => [
+        'string' => ':attribute يجب ألا يقل عن :min أحرف.',
+        'numeric' => ':attribute يجب ألا يقل عن :min.',
+    ],
+    'max' => [
+        'string' => ':attribute يجب ألا يزيد عن :max حرفًا.',
+        'numeric' => ':attribute يجب ألا يزيد عن :max.',
+        'file' => ':attribute يجب ألا يزيد عن :max كيلوبايت.',
+    ],
+    'confirmed' => 'تأكيد :attribute غير مطابق.',
+    'regex' => 'صيغة :attribute غير صحيحة.',
+    'image' => ':attribute يجب أن يكون صورة.',
+    'numeric' => ':attribute يجب أن يكون رقمًا.',
+    'integer' => ':attribute يجب أن يكون رقمًا صحيحًا.',
+    'in' => 'قيمة :attribute غير مسموح بها.',
+    'string' => ':attribute يجب أن يكون نصًا.',
+    'attributes' => [
+        'role' => 'نوع الحساب',
+        'name' => 'الاسم بالكامل',
+        'phone' => 'رقم الهاتف',
+        'email' => 'البريد الإلكتروني',
+        'governorate' => 'المحافظة',
+        'area' => 'المنطقة',
+        'password' => 'كلمة المرور',
+        'photo' => 'الصورة الشخصية',
+        'price' => 'السعر',
+        'unit' => 'وحدة التسعير',
+        'service' => 'الخدمة الأساسية',
+        'organization_name' => 'اسم الجهة',
+        'lab_address' => 'عنوان المعمل',
+        'lab_price' => 'سعر الخدمات',
+        'pharmacy_address' => 'عنوان الصيدلية',
+        'status' => 'الحالة',
+    ],
+];
