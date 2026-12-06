@@ -137,6 +137,8 @@
       box.querySelectorAll('input, select, textarea').forEach(function (f) {
         if (f.dataset.wasRequired === undefined) f.dataset.wasRequired = f.required ? '1' : '0';
         f.required = on && f.dataset.wasRequired === '1';
+        // حقول القسم المخفي لا تُرسل مع النموذج (تمنع تعارض الأسماء مثل organization_name)
+        f.disabled = !on;
       });
     });
   }
