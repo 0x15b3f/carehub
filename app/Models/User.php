@@ -30,6 +30,12 @@ class User extends Authenticatable
         return $this->password_hash;
     }
 
+    /** اسم عمود كلمة المرور، حتى لا يحاول Laravel إعادة التشفير في عمود password غير الموجود. */
+    public function getAuthPasswordName(): string
+    {
+        return 'password_hash';
+    }
+
     public function getAuthIdentifierName(): string
     {
         return 'id';
