@@ -160,3 +160,25 @@ public/assets/carehub-ui.js                 سلوك الواجهة فقط (قا
 resources/views/pages/                      33 صفحة Blade
 resources/views/auth/                       login + register
 ```
+
+## قاعدة البيانات داخل الريبو
+
+- `database/carehub_db.sql` — نسخة كاملة من قاعدة البيانات (كل الجداول + البيانات الجاهزة)، متاخدة بـ mysqldump من MySQL 8.
+- `database/seeded-database.sqlite` — نفس البيانات كملف SQLite جاهز للاستخدام فورًا.
+
+### استيراد على MySQL
+
+```bash
+mysql -u root -p -e "CREATE DATABASE carehub_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mysql -u root -p carehub_db < database/carehub_db.sql
+```
+
+بعدها في `.env`: `DB_CONNECTION=mysql` و `DB_DATABASE=carehub_db`.
+
+### تشغيل فوري على SQLite
+
+```bash
+cp database/seeded-database.sqlite database/database.sqlite
+```
+
+وفي `.env`: `DB_CONNECTION=sqlite` و `DB_DATABASE` مساره المطلق.
