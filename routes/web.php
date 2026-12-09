@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminUserStatusController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProviderPhotoController;
@@ -13,6 +14,10 @@ Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:3
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::get('/register', [RegisterController::class, 'show'])->name('register');
 Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:30,1')->name('register.store');
+Route::get('/forgot-password', [PasswordResetController::class, 'showForgot'])->name('password.request');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendReset'])->middleware('throttle:10,1')->name('password.email');
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
 
 // ---------- الصفحات ----------
 Route::get('/', [PageController::class, 'landing'])->name('landing');

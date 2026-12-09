@@ -70,15 +70,18 @@ class DatabaseSeeder extends Seeder
             $this->pharmacy('CHU-00000033', 'صيدلية الرحمة', 'rahma-ph@carehub.local', '01077777777',
                 'شارع المديرية - المنصورة', 'المنصورة', 'pending');
 
+            $catalog = [];
+
             foreach ([
                 ['رعاية كبار السن', 'الرعاية المنزلية', 'رعاية ومرافقة يومية داخل المنزل وفق احتياجات الأسرة', 350],
                 ['مرافق ورعاية منزلية', 'الرعاية المنزلية', 'مساعدة في الأنشطة اليومية داخل المنزل', 300],
                 ['سحب عينات وتحاليل منزلية', 'الخدمات الطبية', 'حجز سحب العينات من المنزل مع معمل طبي', 150],
                 ['طلب الأدوية والتوصيل', 'الخدمات الصيدلية', 'إرسال طلب الدواء والوصفة ومتابعة التجهيز والتوصيل', 45],
             ] as [$name, $category, $desc, $price]) {
-                ServiceCatalog::firstOrCreate(['service_name' => $name], [
+                $service = ServiceCatalog::firstOrCreate(['service_name' => $name], [
                     'category' => $category, 'description' => $desc, 'default_price' => $price, 'is_active' => true,
                 ]);
+                $catalog[$name] = $service->id;
             }
 
             foreach ([[1, 9], [1, 11], [2, 10]] as [$providerIndex, $hour]) {
@@ -91,7 +94,7 @@ class DatabaseSeeder extends Seeder
 
             $b1 = ServiceBooking::create([
                 'booking_code' => 'CH-1001', 'customer_id' => $customer->id, 'provider_user_id' => $providers[0]->id,
-                'service_id' => 1, 'service_name_snapshot' => 'رعاية كبار السن', 'customer_name' => $customer->full_name,
+                'service_id' => $catalog['رعاية كبار السن'], 'service_name_snapshot' => 'رعاية كبار السن', 'customer_name' => $customer->full_name,
                 'phone' => $customer->phone, 'governorate' => 'الدقهلية', 'city' => 'المنصورة', 'area' => 'المنصورة',
                 'address' => 'شارع الجمهورية - المنصورة', 'booking_date' => now()->addDays(2)->toDateString(),
                 'booking_time' => '10:00:00', 'price' => 350, 'price_unit' => 'للساعة',
@@ -99,7 +102,7 @@ class DatabaseSeeder extends Seeder
             ]);
             $b2 = ServiceBooking::create([
                 'booking_code' => 'CH-1002', 'customer_id' => $customer->id, 'provider_user_id' => $providers[0]->id,
-                'service_id' => 1, 'service_name_snapshot' => 'رعاية كبار السن', 'customer_name' => $customer->full_name,
+                'service_id' => $catalog['رعاية كبار السن'], 'service_name_snapshot' => 'رعاية كبار السن', 'customer_name' => $customer->full_name,
                 'phone' => $customer->phone, 'governorate' => 'الدقهلية', 'city' => 'المنصورة', 'area' => 'المنصورة',
                 'address' => 'شارع الجمهورية - المنصورة', 'booking_date' => now()->subDays(6)->toDateString(),
                 'booking_time' => '09:00:00', 'price' => 350, 'price_unit' => 'للساعة',
@@ -107,7 +110,7 @@ class DatabaseSeeder extends Seeder
             ]);
             ServiceBooking::create([
                 'booking_code' => 'CH-1003', 'customer_id' => $customer2->id, 'provider_user_id' => $providers[1]->id,
-                'service_id' => 2, 'service_name_snapshot' => 'مرافق ورعاية منزلية', 'customer_name' => $customer2->full_name,
+                'service_id' => $catalog['مرافق ورعاية منزلية'], 'service_name_snapshot' => 'مرافق ورعاية منزلية', 'customer_name' => $customer2->full_name,
                 'phone' => $customer2->phone, 'governorate' => 'الدقهلية', 'city' => 'طلخا', 'area' => 'طلخا',
                 'address' => 'شارع البحر - طلخا', 'booking_date' => now()->addDays(3)->toDateString(),
                 'booking_time' => '16:00:00', 'price' => 300, 'price_unit' => 'للزيارة',

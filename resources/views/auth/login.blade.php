@@ -34,5 +34,6 @@
 <button class="btn primary" style="width:100%">تسجيل الدخول</button>
 </form>
 <div class="form-foot">ليس لديك حساب؟ <a href="{{ url('/register') }}">إنشاء حساب جديد</a></div>
+<div class="form-foot"><a href="{{ route('password.request') }}">نسيت كلمة المرور؟</a></div>
 </section>
 @endsection
