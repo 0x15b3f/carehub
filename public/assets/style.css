@@ -128,3 +128,9 @@ body.ch-nav-open .ch-mobile-menu{display:block}
 .grid-side{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}
 .grid-side-wide{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
 @media(max-width:850px){.grid-2,.grid-side,.grid-side-wide{grid-template-columns:1fr}}
+
+/* شعار CareHub داخل بطاقة hero-art (نسخة فاتحة للخلفية الداكنة) */
+.hero-logo-img{display:block;width:220px;max-width:100%;height:auto;filter:drop-shadow(0 10px 22px #0b223a59)}
+.hero-art .hero-logo-img-sm{width:150px}
+@media(max-width:850px){.hero-logo-img{width:180px}.hero-art .hero-logo-img-sm{width:130px}}
+@media(max-width:520px){.hero-logo-img{width:150px}.hero-art .hero-logo-img-sm{width:110px}}
