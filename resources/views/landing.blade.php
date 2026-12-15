@@ -20,7 +20,7 @@
             >
           </div>
         </div>
-        <div class="hero-art">♡</div>
+        <div class="hero-art"><img class="hero-logo-img" src="{{ asset('assets/carehub-logo-light.png') }}" alt="CareHub"></div>
       </section>
       <section class="stats">
         <div class="stat"><strong>8</strong><span>مجالات للخدمات</span></div>
@@ -44,3 +44,4 @@
         </div>
       </section>
 @endsection
+
