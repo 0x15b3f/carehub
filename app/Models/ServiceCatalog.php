@@ -13,4 +13,10 @@ class ServiceCatalog extends Model
         'service_name','category','description','default_price','is_active',
     ];
 
+    protected $casts = [
+        'is_active' => 'boolean',
+        'default_price' => 'decimal:2',
+    ];
+
 }
+

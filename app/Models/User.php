@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /**
@@ -10,11 +11,31 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  */
 class User extends Authenticatable
 {
+    use SoftDeletes;
+
     protected $table = 'users';
+
+    /** أنواع الحسابات وأسماؤها بالعربية. */
+    public const ROLES = [
+        'customer' => 'عميل',
+        'provider' => 'مقدم خدمة',
+        'lab' => 'معمل طبي',
+        'pharmacy' => 'صيدلية',
+        'admin' => 'إدارة',
+    ];
+
+    /** حالات الحساب وأسماؤها بالعربية. */
+    public const STATUSES = [
+        'pending' => 'قيد المراجعة',
+        'approved' => 'معتمد',
+        'active' => 'نشط',
+        'suspended' => 'موقوف',
+        'rejected' => 'مرفوض',
+    ];
 
     protected $fillable = [
         'public_id', 'full_name', 'email', 'phone', 'password_hash', 'role', 'status',
-        'gender', 'governorate', 'city', 'area', 'address', 'photo_path',
+        'gender', 'governorate', 'city', 'area', 'address', 'photo_path', 'rejection_reason',
     ];
 
     protected $hidden = ['password_hash'];
@@ -69,24 +90,12 @@ class User extends Authenticatable
 
     public function roleLabel(): string
     {
-        return [
-            'customer' => 'عميل',
-            'provider' => 'مقدم خدمة',
-            'lab' => 'معمل طبي',
-            'pharmacy' => 'صيدلية',
-            'admin' => 'إدارة',
-        ][$this->role] ?? $this->role;
+        return self::ROLES[$this->role] ?? $this->role;
     }
 
     public function statusLabel(): string
     {
-        return [
-            'pending' => 'قيد المراجعة',
-            'approved' => 'معتمد',
-            'active' => 'نشط',
-            'suspended' => 'موقوف',
-            'rejected' => 'مرفوض',
-        ][$this->status] ?? $this->status;
+        return self::STATUSES[$this->status] ?? $this->status;
     }
 
     public function genderLabel(): string
@@ -99,3 +108,4 @@ class User extends Authenticatable
         ][$this->gender] ?? 'غير محدد';
     }
 }
+
