@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ProviderProfile;
+use App\Models\ServiceCatalog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -97,6 +98,11 @@ class PageController extends Controller
             ],
             'customer-profile' => ['user' => $user],
             'customer-pharmacy-orders' => [
+                'pharmacies' => User::query()
+                    ->where('role', 'pharmacy')
+                    ->whereIn('status', ['approved', 'active'])
+                    ->orderBy('full_name')
+                    ->get(),
                 'orders' => DB::table('pharmacy_orders as o')
                     ->leftJoin('pharmacy_profiles as pp', 'pp.user_id', '=', 'o.pharmacy_user_id')
                     ->where('o.customer_id', $user->id)
@@ -129,7 +135,10 @@ class PageController extends Controller
                     ->select('b.*', 'lp.organization_name as lab_name')
                     ->get(),
             ],
-            'provider-dashboard' => ['stats' => $this->providerStats($user)],
+            'provider-dashboard' => [
+                'user' => $user,
+                'profile' => ProviderProfile::where('user_id', $user->id)->first(),
+            ],
             'provider-requests' => [
                 'bookings' => DB::table('service_bookings')->where('provider_user_id', $user->id)->orderByDesc('created_at')->get(),
             ],
@@ -140,6 +149,11 @@ class PageController extends Controller
             'lab-dashboard' => [
                 'stats' => $this->labStats($user),
                 'recent' => DB::table('lab_bookings')->where('lab_user_id', $user->id)->orderByDesc('created_at')->limit(5)->get(),
+                'pending' => DB::table('lab_bookings')
+                    ->where('lab_user_id', $user->id)
+                    ->whereIn('status', ['بانتظار تأكيد المعمل', 'تم تأكيد الحجز', 'تم سحب العينة'])
+                    ->orderBy('appointment_date')
+                    ->get(),
             ],
             'lab-bookings' => [
                 'bookings' => DB::table('lab_bookings')->where('lab_user_id', $user->id)->orderByDesc('created_at')->get(),
@@ -156,23 +170,30 @@ class PageController extends Controller
             'pharmacy-dashboard' => [
                 'stats' => $this->pharmacyStats($user),
                 'recent' => DB::table('pharmacy_orders')->where('pharmacy_user_id', $user->id)->orderByDesc('created_at')->limit(5)->get(),
+                'pending' => DB::table('pharmacy_orders')
+                    ->where('pharmacy_user_id', $user->id)
+                    ->whereIn('status', ['طلب جديد - بانتظار مراجعة الصيدلية', 'قيد التجهيز'])
+                    ->orderByDesc('created_at')
+                    ->get(),
             ],
             'pharmacy-orders' => [
                 'orders' => DB::table('pharmacy_orders')->where('pharmacy_user_id', $user->id)->orderByDesc('created_at')->get(),
             ],
             'admin-dashboard' => ['stats' => $this->adminStats()],
-            'admin-users' => ['users' => User::orderBy('role')->orderBy('full_name')->get()],
-            'admin-services' => ['services' => DB::table('service_catalog')->orderBy('category')->orderBy('service_name')->get()],
+            'admin-users' => [
+                'users' => $this->adminUsers(),
+                'editUser' => $this->adminEditUser(),
+                'filters' => $this->filters(['q' => '', 'role' => '', 'status' => '']),
+            ],
+            'admin-services' => ['services' => ServiceCatalog::orderBy('category')->orderBy('service_name')->get()],
             'admin-orders' => [
-                'bookings' => DB::table('service_bookings as b')
-                    ->leftJoin('users as p', 'p.id', '=', 'b.provider_user_id')
-                    ->orderByDesc('b.created_at')
-                    ->select('b.*', 'p.full_name as provider_name')
-                    ->get(),
+                'orders' => $this->adminOrders(),
+                'filters' => $this->filters(['q' => '', 'type' => '', 'status' => '']),
             ],
             'admin-complaints' => [
-                'complaints' => DB::table('complaints')->orderByDesc('created_at')->get(),
+                'complaints' => $this->adminComplaints(),
                 'emergencies' => DB::table('emergency_requests')->orderByDesc('created_at')->get(),
+                'filters' => $this->filters(['q' => '', 'status' => '']),
             ],
             'admin-reports' => [
                 'stats' => $this->adminStats(),
@@ -185,6 +206,124 @@ class PageController extends Controller
             ],
             default => [],
         };
+    }
+
+    /** المستخدم المحدد للتعديل من لوحة الإدارة عبر ?edit=public_id. */
+    private function adminEditUser(): ?User
+    {
+        $publicId = (string) request('edit');
+
+        return $publicId === '' ? null : User::where('public_id', $publicId)->first();
+    }
+
+    /** قيم فلاتر البحث القادمة من الرابط. */
+    private function filters(array $keys): array
+    {
+        $filters = [];
+
+        foreach (array_keys($keys) as $key) {
+            $filters[$key] = trim((string) request($key));
+        }
+
+        return $filters;
+    }
+
+    /** قائمة المستخدمين مع بحث بالاسم أو البريد أو الهاتف، وتصفية بالنوع والحالة. */
+    private function adminUsers()
+    {
+        $filters = $this->filters(['q' => '', 'role' => '', 'status' => '']);
+        $q = $filters['q'];
+
+        return User::query()
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($inner) use ($q) {
+                    $inner->where('full_name', 'like', '%' . $q . '%')
+                        ->orWhere('email', 'like', '%' . $q . '%')
+                        ->orWhere('phone', 'like', '%' . $q . '%');
+                });
+            })
+            ->when($filters['role'] !== '', fn ($query) => $query->where('role', $filters['role']))
+            ->when($filters['status'] !== '', fn ($query) => $query->where('status', $filters['status']))
+            ->orderBy('role')
+            ->orderBy('full_name')
+            ->get();
+    }
+
+    /** كل الطلبات (خدمات، تحاليل، أدوية) في قائمة واحدة مع بحث وتصفية. */
+    private function adminOrders()
+    {
+        $filters = $this->filters(['q' => '', 'type' => '', 'status' => '']);
+        $q = $filters['q'];
+        $type = $filters['type'];
+        $status = $filters['status'];
+
+        $search = function ($query, array $columns) use ($q) {
+            if ($q === '') {
+                return $query;
+            }
+
+            return $query->where(function ($inner) use ($q, $columns) {
+                foreach ($columns as $column) {
+                    $inner->orWhere($column, 'like', '%' . $q . '%');
+                }
+            });
+        };
+
+        $rows = collect();
+
+        if ($type === '' || $type === 'service') {
+            $query = DB::table('service_bookings as b')
+                ->leftJoin('users as p', 'p.id', '=', 'b.provider_user_id')
+                ->select('b.id', 'b.booking_code as code', 'b.service_name_snapshot as title', 'b.customer_name', 'b.phone', 'b.status', 'b.created_at', 'p.full_name as provider_name');
+            $query = $search($query, ['b.booking_code', 'b.customer_name', 'b.phone', 'b.service_name_snapshot']);
+            if ($status !== '') {
+                $query->where('b.status', $status);
+            }
+            $rows = $rows->merge($query->get()->map(fn ($row) => (array) $row + ['type' => 'service']));
+        }
+
+        if ($type === '' || $type === 'lab') {
+            $query = DB::table('lab_bookings as b')
+                ->leftJoin('lab_profiles as lp', 'lp.user_id', '=', 'b.lab_user_id')
+                ->select('b.id', 'b.booking_code as code', 'b.service_type as title', 'b.patient_name as customer_name', 'b.phone', 'b.status', 'b.created_at', 'lp.organization_name as provider_name');
+            $query = $search($query, ['b.booking_code', 'b.patient_name', 'b.phone', 'b.service_type']);
+            if ($status !== '') {
+                $query->where('b.status', $status);
+            }
+            $rows = $rows->merge($query->get()->map(fn ($row) => (array) $row + ['type' => 'lab']));
+        }
+
+        if ($type === '' || $type === 'pharmacy') {
+            $query = DB::table('pharmacy_orders as b')
+                ->leftJoin('pharmacy_profiles as pp', 'pp.user_id', '=', 'b.pharmacy_user_id')
+                ->select('b.id', 'b.order_code as code', 'b.patient_name as title', 'b.patient_name as customer_name', 'b.phone', 'b.status', 'b.created_at', 'pp.organization_name as provider_name');
+            $query = $search($query, ['b.order_code', 'b.patient_name', 'b.phone']);
+            if ($status !== '') {
+                $query->where('b.status', $status);
+            }
+            $rows = $rows->merge($query->get()->map(fn ($row) => (array) $row + ['type' => 'pharmacy']));
+        }
+
+        return $rows->sortByDesc('created_at')->values();
+    }
+
+    /** الشكاوى مع بحث بالرقم أو التفاصيل، وتصفية بالحالة. */
+    private function adminComplaints()
+    {
+        $filters = $this->filters(['q' => '', 'status' => '']);
+        $q = $filters['q'];
+
+        return DB::table('complaints')
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($inner) use ($q) {
+                    $inner->where('complaint_code', 'like', '%' . $q . '%')
+                        ->orWhere('details', 'like', '%' . $q . '%')
+                        ->orWhere('complaint_type', 'like', '%' . $q . '%');
+                });
+            })
+            ->when($filters['status'] !== '', fn ($query) => $query->where('status', $filters['status']))
+            ->orderByDesc('created_at')
+            ->get();
     }
 
     private function providerCards()
@@ -304,6 +443,7 @@ class PageController extends Controller
         }
 
         return [
+            'id' => $row->id,
             'name' => $row->service_name,
             'description' => ($row->description ?: 'خدمة منزلية موثوقة') . ' — السعر النهائي يظهر في ملف مقدم الخدمة قبل إرسال الطلب.',
         ];
@@ -376,3 +516,4 @@ class PageController extends Controller
         ];
     }
 }
+
