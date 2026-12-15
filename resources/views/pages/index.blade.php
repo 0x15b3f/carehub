@@ -8,5 +8,6 @@
 <a class="card service-card" href="service-details.html?service=1"><div class="service-icon">♥</div><h3>مرافق ورعاية منزلية</h3><p>مساعدة في الأنشطة اليومية ومتابعة احتياجات المستفيد.</p><span class="muted">التفاصيل ←</span></a>
 <a class="card service-card" href="lab-booking.html"><div class="service-icon">✚</div><h3>سحب عينات وتحاليل منزلية</h3><p>تنسيق حجز سحب العينات مع المعمل الطبي.</p><span class="muted">حجز تحليل ←</span></a>
 <a class="card service-card" href="customer-pharmacy-orders.html"><div class="service-icon">＋</div><h3>طلب الأدوية والتوصيل</h3><p>إرسال طلب الدواء ومتابعة مراجعته وتجهيزه وتوصيله.</p><span class="muted">طلب دواء ←</span></a>
-</div><section class="hero" style="margin-top:35px;padding:30px 40px"><div><h2>محتاج مساعدة في اختيار الخدمة؟</h2><p>فريق CareHub يساعدك توصل للخدمة المناسبة بسهولة.</p><a class="btn primary" href="contact.html">تواصل معنا</a></div><div class="hero-art" style="height:130px;font-size:65px">♡</div></section>
+</div><section class="hero" style="margin-top:35px;padding:30px 40px"><div><h2>محتاج مساعدة في اختيار الخدمة؟</h2><p>فريق CareHub يساعدك توصل للخدمة المناسبة بسهولة.</p><a class="btn primary" href="contact.html">تواصل معنا</a></div><div class="hero-art" style="height:130px"><img class="hero-logo-img hero-logo-img-sm" src="{{ asset('assets/carehub-logo-light.png') }}" alt="CareHub"></div></section>
 @endsection
+

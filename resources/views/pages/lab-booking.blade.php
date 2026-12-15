@@ -18,12 +18,13 @@
 <p class="muted">لا توجد معامل معتمدة بعد.</p>
 @endforelse
 </div></div>
-<div class="sidebar-layout" style="margin-top:22px"><aside class="side"><b>العميل</b><a href="customer-dashboard.html">لوحة التحكم</a><a href="services.html">استعراض الخدمات</a><a href="providers.html">مقدمو الخدمات</a><a href="customer-orders.html">طلباتي</a><a href="lab-booking.html">حجز تحليل</a><a href="patient-reports.html">نتائج التحاليل</a></aside><section><div class="panel"><h2>إرسال طلب حجز تحليل</h2><p class="muted">اختر المعمل من القائمة أولاً، أو حدد أن الطلب لمعمل يتم ترشيحه لاحقاً.</p><form data-readonly><div class="field"><label>المعمل المختار *</label><select name="labId" id="labSelect" required>
+<div class="sidebar-layout" style="margin-top:22px"><aside class="side"><b>العميل</b><a href="customer-dashboard.html">لوحة التحكم</a><a href="services.html">استعراض الخدمات</a><a href="providers.html">مقدمو الخدمات</a><a href="customer-orders.html">طلباتي</a><a href="lab-booking.html">حجز تحليل</a><a href="patient-reports.html">نتائج التحاليل</a></aside><section><div class="panel"><h2>إرسال طلب حجز تحليل</h2><p class="muted">اختر المعمل من القائمة أولاً، أو حدد أن الطلب لمعمل يتم ترشيحه لاحقاً.</p><form method="POST" action="{{ url('/bookings/lab') }}">@csrf
+@if($errors->any())<div class="notice" style="margin:0 0 12px;background:#fdecee;color:#a81727">{{ $errors->first() }}</div>@endif<div class="field"><label>المعمل المختار *</label><select name="labId" id="labSelect" required>
 <option value="">اختر المعمل</option>
 @foreach($labs as $lab)
 <option value="{{ $lab['id'] }}">{{ $lab['name'] }} — {{ $lab['area'] }}</option>
 @endforeach
-</select><input type="hidden" name="labName" id="selectedLabName"></div><div id="selectedLabSummary" class="notice" hidden></div><div class="field"><label>اسم المريض *</label><input name="patientName" required></div><div class="field"><label>التحاليل المطلوبة *</label><textarea name="tests" placeholder="مثال: صورة دم كاملة، سكر صائم" required></textarea></div><div class="field"><label>نوع الخدمة *</label><select name="serviceType"><option>سحب عينة من المنزل</option><option>زيارة المعمل</option></select></div><div class="field"><label>العنوان بالتفصيل *</label><textarea name="address" required></textarea></div><div class="field"><label>رقم الهاتف *</label><input name="phone" required inputmode="numeric" maxlength="11" pattern="01[0125][0-9]{8}" placeholder="01XXXXXXXXX"></div><div class="field"><label>التاريخ المفضل *</label><input type="date" name="date" required></div><div class="field"><label>ملاحظات</label><textarea name="notes"></textarea></div><button class="btn primary">إرسال طلب الحجز</button></form></div><div class="panel"><h2>حجوزاتي السابقة ومتابعة الحالة</h2><div id="customerLabBookings">
+</select><input type="hidden" name="labName" id="selectedLabName"></div><div id="selectedLabSummary" class="notice" hidden></div><div class="field"><label>اسم المريض *</label><input name="patientName" required></div><div class="field"><label>التحاليل المطلوبة *</label><textarea name="tests" placeholder="مثال: صورة دم كاملة، سكر صائم" required></textarea></div><div class="field"><label>نوع الخدمة *</label><select name="serviceType"><option>سحب عينة من المنزل</option><option>زيارة المعمل</option></select></div><div class="field"><label>العنوان بالتفصيل *</label><textarea name="address" required></textarea></div><div class="field"><label>رقم الهاتف *</label><input name="phone" required inputmode="numeric" maxlength="11" pattern="01[0125][0-9]{8}" placeholder="01XXXXXXXXX"></div><div class="field"><label>التاريخ المفضل *</label><input type="date" name="date" required></div><div class="field"><label>ملاحظات</label><textarea name="notes"></textarea></div><button class="btn primary" type="submit">إرسال طلب الحجز</button></form></div><div class="panel"><h2>حجوزاتي السابقة ومتابعة الحالة</h2><div id="customerLabBookings">
 @if($bookings->isEmpty())
 <p class="muted">لا توجد حجوزات تحاليل حتى الآن.</p>
 @else
@@ -34,5 +35,6 @@
 </tbody></table></div>
 @endif
 </div></div></section></div>
-<div class="notice" style="margin:12px 0">هذه الصفحة تعرض بيانات حقيقية من قاعدة البيانات للقراءة فقط. الإرسال والتعديل غير مفعّلين في هذه النسخة؛ المفعّل فعليًا: تسجيل الدخول وإنشاء الحساب واعتماد الحسابات من الإدارة.</div>
+
 @endsection
+
