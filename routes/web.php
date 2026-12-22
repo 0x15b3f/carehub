@@ -4,9 +4,11 @@ use App\Http\Controllers\AdminComplaintController;
 use App\Http\Controllers\AdminOrderController;
 use App\Http\Controllers\AdminServiceController;
 use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\AdminCertificateController;
 use App\Http\Controllers\AdminUserStatusController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\BookingPhotoController;
 use App\Http\Controllers\LabDashboardController;
 use App\Http\Controllers\PharmacyDashboardController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -36,6 +38,9 @@ Route::get('/pages/{page}', [PageController::class, 'show'])
 // ---------- صورة مقدم الخدمة ----------
 Route::get('/provider-photo/{user:public_id}', [ProviderPhotoController::class, 'show'])->name('provider.photo');
 
+Route::get("/admin/booking-photos/{photo}", [BookingPhotoController::class, "show"])
+    ->middleware("role:admin")->name("admin.booking-photos.show");
+
 // ---------- إنشاء الطلبات (عميل) ----------
 Route::middleware(['role:customer'])->prefix('bookings')->name('bookings.')->group(function () {
     Route::post('/service', [BookingController::class, 'service'])->name('service');
@@ -62,6 +67,7 @@ Route::post('/admin/users/{user:public_id}/status', [AdminUserStatusController::
 
 // ---------- إدارة المستخدمين (إدارة فقط) ----------
 Route::middleware(['role:admin'])->prefix('admin/users')->name('admin.users.')->group(function () {
+    Route::get('/{user:public_id}/certificate', [AdminCertificateController::class, 'download'])->name('certificate');
     Route::patch('/{user:public_id}', [AdminUserController::class, 'update'])->name('update');
     Route::post('/{user:public_id}/password', [AdminUserController::class, 'resetPassword'])->name('password');
     Route::delete('/{user:public_id}', [AdminUserController::class, 'destroy'])->name('destroy');
