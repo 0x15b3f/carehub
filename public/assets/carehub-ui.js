@@ -128,6 +128,18 @@
     var role = document.getElementById('role');
     if (!role) return;
     var r = role.value;
+    var certificateFields = document.getElementById('certificateFields');
+    var certificate = document.getElementById('certificate');
+    if (certificateFields && certificate) {
+      var professional = ['provider', 'lab', 'pharmacy'].includes(r);
+      certificateFields.hidden = !professional;
+      certificate.disabled = !professional;
+      certificate.required = professional;
+      certificate.onchange = function () {
+        document.getElementById('certificate-file-name').textContent = certificate.files.length
+          ? 'الملف المختار: ' + certificate.files[0].name : '';
+      };
+    }
     var map = { provider: 'providerFields', lab: 'labFields', pharmacy: 'pharmacyFields' };
     Object.keys(map).forEach(function (key) {
       var box = document.getElementById(map[key]);
