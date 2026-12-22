@@ -35,10 +35,10 @@ class User extends Authenticatable
 
     protected $fillable = [
         'public_id', 'full_name', 'email', 'phone', 'password_hash', 'role', 'status',
-        'gender', 'governorate', 'city', 'area', 'address', 'photo_path', 'rejection_reason',
+        'gender', 'governorate', 'city', 'area', 'address', 'photo_path', 'certificate_path', 'rejection_reason',
     ];
 
-    protected $hidden = ['password_hash'];
+    protected $hidden = ['password_hash', 'certificate_path'];
 
     protected $casts = [
         'created_at' => 'datetime',
@@ -108,4 +108,3 @@ class User extends Authenticatable
         ][$this->gender] ?? 'غير محدد';
     }
 }
-
