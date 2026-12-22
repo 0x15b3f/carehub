@@ -138,6 +138,7 @@ class AuthTest extends TestCase
 
     public function test_provider_registration_waits_for_admin_approval(): void
     {
+        \Illuminate\Support\Facades\Storage::fake('local');
         $response = $this->post('/register', [
             'role' => 'provider',
             'name' => 'حسام محمد فتحي',
@@ -151,6 +152,7 @@ class AuthTest extends TestCase
             'price' => 300,
             'unit' => 'للساعة',
             'photo' => $this->fakePng('photo.png'),
+            'certificate' => $this->fakePng('certificate.png'),
         ]);
 
         $response->assertRedirect('/login?role=provider');
@@ -164,6 +166,36 @@ class AuthTest extends TestCase
             'email' => 'hossam@example.com',
             'password' => 'Secret@2026',
         ])->assertSessionHasErrors('email');
+    }
+
+    public function test_only_professional_signups_require_a_certificate_and_only_admin_downloads_it(): void
+    {
+        $disk = \Illuminate\Support\Facades\Storage::fake('local');
+        $payload = [
+            'role' => 'lab', 'name' => 'مختبر اختبار محلي', 'phone' => '01087654321',
+            'email' => 'cert-lab@example.com', 'governorate' => 'الدقهلية', 'area' => 'طلخا',
+            'password' => 'Secret@2026', 'password_confirmation' => 'Secret@2026',
+            'organization_name' => 'معمل اختبار', 'lab_address' => 'عنوان الاختبار', 'lab_price' => 150,
+        ];
+        foreach (['lab', 'pharmacy', 'provider'] as $role) {
+            $this->post('/register', array_replace($payload, ['role' => $role]))
+                ->assertSessionHasErrors('certificate');
+        }
+        $this->post('/register', $payload + ['certificate' => 'not an upload'])
+            ->assertSessionHasErrors('certificate');
+        $this->assertDatabaseMissing('users', ['email' => $payload['email']]);
+
+        $this->post('/register', $payload + ['certificate' => $this->fakePng('certificate.png')])
+            ->assertRedirect('/login?role=lab');
+        $lab = User::where('email', $payload['email'])->firstOrFail();
+        $this->assertSame('pending', $lab->status);
+        $disk->assertExists($lab->certificate_path);
+        $this->assertArrayNotHasKey('certificate_path', $lab->toArray());
+        $link = route('admin.users.certificate', $lab->public_id);
+        $this->get($link)->assertRedirect('/login');
+        $this->actingAs(User::where('role', 'customer')->firstOrFail())->get($link)->assertForbidden();
+        $this->actingAs(User::where('role', 'admin')->firstOrFail())->get($link)
+            ->assertOk()->assertDownload('certificate-' . $lab->public_id . '.png');
     }
 
     /** صورة PNG صغيرة حقيقية، لتجنّب الاعتماد على دوال GD داخل بيئة الاختبار. */

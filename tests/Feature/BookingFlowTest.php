@@ -10,6 +10,8 @@ use App\Models\ServiceBooking;
 use App\Models\ServiceCatalog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** إنشاء الطلبات: طلب خدمة، حجز تحليل، طلب دواء — تُحفظ فعليًا في قاعدة البيانات. */
@@ -21,6 +23,7 @@ class BookingFlowTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+        Storage::fake('local');
     }
 
     private function customer(): User
@@ -38,6 +41,16 @@ class BookingFlowTest extends TestCase
             'area' => 'حي الجامعة',
             'address' => 'شارع الجمهورية - عمارة 12',
             'notes' => 'الدور الثالث',
+            'payment_type' => 'full',
+            'payment_timing' => 'later',
+            'defect_description' => 'تسريب في مواسير الحمام أسفل الحوض.',
+            'defect_size' => '50 سم × 30 سم',
+            'photos' => [
+                UploadedFile::fake()->create('proof-1.jpg', 120, 'image/jpeg'),
+                UploadedFile::fake()->create('proof-2.jpg', 120, 'image/jpeg'),
+                UploadedFile::fake()->create('proof-3.jpg', 120, 'image/jpeg'),
+                UploadedFile::fake()->create('proof-4.jpg', 120, 'image/jpeg'),
+            ],
         ], $overrides);
     }
 
@@ -84,6 +97,39 @@ class BookingFlowTest extends TestCase
             ->assertSessionHasErrors('date');
 
         $this->assertSame($before, ServiceBooking::count());
+    }
+
+    public function test_deposit_order_uses_catalog_price_and_never_marks_immediate_choice_paid(): void
+    {
+        $response = $this->actingAs($this->customer())->post('/bookings/service', $this->servicePayload([
+            'price' => 1,
+            'payment_type' => 'deposit',
+            'deposit_amount' => 100,
+            'payment_timing' => 'now',
+        ]));
+        $response->assertSessionHasNoErrors();
+
+        $booking = ServiceBooking::latest('id')->firstOrFail();
+        $this->assertEquals(350, $booking->price);
+        $this->assertSame('100.00', $booking->deposit_amount);
+        $this->assertSame('now', $booking->payment_timing);
+        $this->assertNull($booking->paid_at);
+        $this->assertCount(4, $booking->photos);
+        foreach ($booking->photos as $photo) {
+            Storage::disk('local')->assertExists($photo->path);
+        }
+    }
+
+    public function test_service_booking_rejects_short_proof_set_and_deposit_at_full_price(): void
+    {
+        $before = ServiceBooking::count();
+        $this->actingAs($this->customer())->post('/bookings/service', $this->servicePayload(['photos' => []]))
+            ->assertSessionHasErrors('photos');
+        $this->post('/bookings/service', $this->servicePayload([
+            'payment_type' => 'deposit', 'deposit_amount' => 350,
+        ]))->assertSessionHasErrors('deposit_amount');
+        $this->assertSame($before, ServiceBooking::count());
+        $this->assertSame([], Storage::disk('local')->allFiles('booking-proofs'));
     }
 
     public function test_customer_can_create_lab_booking_with_tests(): void
