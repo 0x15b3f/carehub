@@ -134,3 +134,37 @@ body.ch-nav-open .ch-mobile-menu{display:block}
 .hero-art .hero-logo-img-sm{width:150px}
 @media(max-width:850px){.hero-logo-img{width:180px}.hero-art .hero-logo-img-sm{width:130px}}
 @media(max-width:520px){.hero-logo-img{width:150px}.hero-art .hero-logo-img-sm{width:110px}}
+
+/* شبكة صفحة الأعمال السابقة: ثلاثة أعمدة على الشاشات الكبيرة، واثنان ثم واحد */
+.portfolio-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.portfolio-grid .card{display:flex;flex-direction:column;gap:6px}
+.portfolio-grid .card ul{margin:4px 0 8px;padding-inline-start:18px;color:#526273;font-size:14px;line-height:1.9}
+@media(max-width:1024px){.portfolio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.portfolio-grid{grid-template-columns:1fr}}
+
+/* Service order payment, proof and portfolio duration */
+.booking-price{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;margin:12px 0 20px;border:1px solid #cae0ed;border-radius:12px;background:#f1f8fc;color:#164b66}
+.booking-price strong{font-size:1.2rem;white-space:nowrap}
+.booking-section{border:1px solid #dce7ef;border-radius:12px;padding:14px;margin:18px 0;background:#fbfdff;min-inline-size:0}
+.booking-section h3{margin:0 0 10px}
+.booking-upload{border:1px dashed #7eacc2;border-radius:10px;padding:12px;background:#f1f8fc}
+.booking-upload input[type="file"]{display:block;width:100%;min-width:0;font-size:.87rem}
+.booking-upload output{display:block;color:#164b66;font-weight:700;margin-top:4px}
+.booking-service-art{display:grid;place-items:center;border-radius:12px;background:#e9f4fa;color:#164b66;height:120px;font-size:3rem;margin-bottom:16px}
+.booking-admin-details{padding:12px 10px}
+.booking-admin-details h3{margin:0 0 10px}
+.booking-detail-row[hidden]{display:none}
+.booking-admin-meta{background:#f1f8fc;border:1px solid #dce7ef;border-radius:10px;padding:10px 12px;margin:8px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.booking-admin-meta dt{font-size:.82rem;font-weight:700;color:#164b66}
+.booking-admin-meta dd{margin:0;overflow-wrap:anywhere}
+.booking-admin-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.booking-admin-gallery img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid #dce7ef;border-radius:8px}
+.portfolio-case-meta{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.portfolio-duration{white-space:nowrap}
+
+/* Professional signup and order-review controls */
+.signup-certificate[hidden]{display:none}
+.signup-certificate .booking-upload small{display:block;margin-top:6px}
+.signup-certificate output{overflow-wrap:anywhere}
+.booking-order-table .booking-order-code{font-weight:700;color:#164b66}
+.booking-order-table select[name="status"]{display:block;width:100%;min-width:132px;border:1px solid #dce7ef;border-radius:8px;padding:6px;background:#fbfdff;color:#24364a;margin-bottom:6px}
