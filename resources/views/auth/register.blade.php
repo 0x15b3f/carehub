@@ -21,7 +21,7 @@
 <label for="role">نوع الحساب</label>
 <select id="role" name="role">
 <option value="customer" @selected(old('role') === 'customer')>عميل</option>
-<option value="provider" @selected(old('role') === 'provider')>مقدم خدمة</option>
+<option value="provider" @selected(old('role') === 'provider')>مقدم خدمة (يشمل التمريض)</option>
 <option value="lab" @selected(old('role') === 'lab')>معمل طبي</option>
 <option value="pharmacy" @selected(old('role') === 'pharmacy')>صيدلية</option>
 </select>
@@ -74,13 +74,23 @@
 <div class="field"><label>الخدمة الأساسية</label><select name="service"><option>رعاية كبار السن</option><option>مرافق منزلي</option></select></div>
 <div class="field"><label>السعر</label><input name="price" type="number" min="1" required value="{{ old('price') }}" placeholder="250"></div>
 <div class="field"><label>وحدة التسعير</label><select name="unit"><option>للساعة</option><option>للزيارة</option><option>لليوم</option><option>للطلب</option></select></div>
-<div class="field"><label>الشهادات والدورات</label><input name="certificates" value="{{ old('certificates') }}" placeholder="الشهادات والدورات التدريبية"></div>
 </div>
 <div class="field"><label>نبذة مهنية</label><textarea name="bio" rows="3">{{ old('bio') }}</textarea></div>
 <div class="field"><label>صورة شخصية واضحة (مطلوبة)</label><input name="photo" type="file" accept="image/*" required></div>
 <p class="muted">سيتم مراجعة بياناتك ومستنداتك قبل إتاحة الملف للعملاء.</p>
 </div>
 
+<section class="booking-section signup-certificate" id="certificateFields" hidden aria-labelledby="certificate-heading">
+<span class="eyebrow">مراجعة الحساب</span>
+<h3 id="certificate-heading">الشهادة المهنية</h3>
+<div class="field booking-upload">
+<label for="certificate">ارفع الشهادة *</label>
+<input id="certificate" name="certificate" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" aria-describedby="certificate-hint" disabled>
+<small id="certificate-hint" class="muted">صورة JPEG أو PNG أو WebP، أو ملف PDF. الحد الأقصى ٥ ميجابايت.</small>
+<output id="certificate-file-name" for="certificate" aria-live="polite"></output>
+</div>
+<p class="muted">الشهادة متاحة للإدارة فقط للمراجعة. لن تتمكن من تسجيل الدخول قبل اعتماد الحساب.</p>
+</section>
 <button class="btn primary" style="width:100%">إنشاء الحساب</button>
 </form>
 <div class="form-foot">لديك حساب بالفعل؟ <a href="{{ url('/login') }}">تسجيل الدخول</a></div>

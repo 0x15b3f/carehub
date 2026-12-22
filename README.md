@@ -182,3 +182,11 @@ cp database/seeded-database.sqlite database/database.sqlite
 ```
 
 وفي `.env`: `DB_CONNECTION=sqlite` و `DB_DATABASE` مساره المطلق.
+
+### Service-order proof photos
+
+Apply the Laravel migrations (`php artisan migrate`) before using the updated order flow. The new payment fields stay empty on existing orders. The customer chooses the amount and timing; the app does not collect or confirm a payment.
+
+Each service order accepts 4 to 8 JPEG, PNG or WebP photos, up to 5 MiB each. Use `upload_max_filesize=5M`, `post_max_size=42M` or higher, and a matching request-body limit at the web server or proxy. Allow at least 8 uploaded files per request. Keep `storage/app/private` writable by the app and outside the public document root. Proof photos are served only through the authenticated admin order screen.
+
+Provider (including nursing), lab and pharmacy registration requires a private certificate (JPEG, PNG, WebP or PDF, up to 5 MiB). Customer registration is unchanged. Admins can download the document from the user list and review it before approving the pending account. Existing accounts are not modified by the migration.

@@ -10,7 +10,11 @@
 <td>{{ $b->service_name_snapshot }}</td>
 <td>{{ $b->customer_name }}</td>
 <td>{{ $b->booking_date ?: '—' }}</td>
-<td><span class="status">{{ $b->status }}</span></td>
+<td><span class="status">{{ $b->status }}</span>
+@if(! empty($b->payment_type))
+<br><span class="muted">{{ $b->payment_type === 'deposit' ? 'مقدم ' . $b->deposit_amount . ' ج.م' : 'المبلغ كامل' }} · {{ $b->payment_timing === 'now' ? 'دفع فوري مطلوب' : 'دفع لاحق مطلوب' }}</span>
+@endif
+</td>
 <td>{{ $b->provider_name ?: 'لم يُسند بعد' }}</td>
 </tr>
 @empty

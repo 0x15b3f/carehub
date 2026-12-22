@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -54,9 +55,9 @@ class RegisterController extends Controller
             'service' => ['nullable', 'string', 'max:180'],
             'price' => ['nullable', 'numeric', 'min:1'],
             'unit' => ['nullable', 'string', 'max:40'],
-            'certificates' => ['nullable', 'string', 'max:1000'],
             'bio' => ['nullable', 'string', 'max:2000'],
             'photo' => ['nullable', 'image', 'max:2048'],
+            'certificate' => ['exclude_if:role,customer', 'required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
             // معمل / صيدلية
             'organization_name' => ['nullable', 'string', 'max:180'],
             'lab_address' => ['nullable', 'string', 'max:255'],
@@ -64,7 +65,13 @@ class RegisterController extends Controller
             'lab_services' => ['nullable', 'string', 'max:1000'],
             'pharmacy_address' => ['nullable', 'string', 'max:255'],
             'pharmacy_services' => ['nullable', 'string', 'max:1000'],
-        ], [], [
+        ], [
+            'certificate.required' => 'ارفع الشهادة لإكمال إنشاء الحساب المهني.',
+            'certificate.file' => 'ارفع الشهادة كصورة أو ملف PDF، لا كنص مكتوب.',
+            'certificate.mimes' => 'ارفع الشهادة بصيغة JPEG أو PNG أو WebP أو PDF.',
+            'certificate.max' => 'حجم الشهادة لا يمكن أن يتجاوز ٥ ميجابايت.',
+            'certificate.uploaded' => 'لم يكتمل رفع الشهادة. تحقق من حجم الملف وحاول مرة أخرى.',
+        ], [
             'name' => 'الاسم بالكامل',
             'phone' => 'رقم الهاتف',
             'email' => 'البريد الإلكتروني',
@@ -82,78 +89,97 @@ class RegisterController extends Controller
         $role = $data['role'];
         $this->validateRoleFields($request, $role);
 
-        $user = DB::transaction(function () use ($request, $data, $role) {
-            $photoPath = null;
-            if ($role === 'provider' && $request->hasFile('photo')) {
-                // تخزين خارج المجلد العام، ويُقدَّم عبر مسار محمي بعد الاعتماد
-                $photoPath = $request->file('photo')->store('provider-photos', 'local');
-            }
-
-            $user = User::create([
-                'public_id' => $this->publicId(),
-                'full_name' => $data['name'],
-                'email' => $data['email'],
-                'phone' => $data['phone'],
-                'password_hash' => Hash::make($data['password']),
-                'role' => $role,
-                'status' => $role === 'customer' ? 'active' : 'pending',
-                'gender' => $role === 'provider' ? ($data['gender'] ?? 'not_specified') : null,
-                'governorate' => $data['governorate'],
-                'area' => $data['area'],
-                'photo_path' => $photoPath,
-            ]);
-
+        $photoPath = null;
+        $certificatePath = null;
+        $disk = Storage::disk('local');
+        try {
             if ($role === 'provider') {
-                ProviderProfile::create([
-                    'user_id' => $user->id,
-                    'service_name' => $data['service'] ?? 'رعاية كبار السن',
-                    'service_category' => self::SERVICE_CATEGORIES[$data['service'] ?? ''] ?? 'الرعاية المنزلية',
-                    'qualification' => $data['qualification'] ?? null,
-                    'university' => $data['university'] ?? null,
-                    'experience_years' => (int) ($data['experience'] ?? 0),
-                    'price' => $data['price'] ?? null,
-                    'price_unit' => $data['unit'] ?? null,
-                    'bio' => $data['bio'] ?? null,
-                    'certificates' => $data['certificates'] ?? null,
-                    'verified' => false,
-                    'is_available' => true,
-                ]);
+                $photoPath = $request->file('photo')->store('provider-photos', 'local');
+                if ($photoPath === false) {
+                    throw new \RuntimeException('Could not store profile photo.');
+                }
+            }
+            if ($role !== 'customer') {
+                $certificatePath = $request->file('certificate')->store('signup-certificates', 'local');
+                if ($certificatePath === false) {
+                    throw new \RuntimeException('Could not store registration certificate.');
+                }
             }
 
-            if ($role === 'lab') {
-                LabProfile::create([
-                    'user_id' => $user->id,
-                    'organization_name' => $data['organization_name'],
-                    'lab_address' => $data['lab_address'],
+            $user = DB::transaction(function () use ($data, $role, $photoPath, $certificatePath) {
+                $user = User::create([
+                    'public_id' => $this->publicId(),
+                    'full_name' => $data['name'],
+                    'email' => $data['email'],
+                    'phone' => $data['phone'],
+                    'password_hash' => Hash::make($data['password']),
+                    'role' => $role,
+                    'status' => $role === 'customer' ? 'active' : 'pending',
+                    'gender' => $role === 'provider' ? ($data['gender'] ?? 'not_specified') : null,
                     'governorate' => $data['governorate'],
-                    'city' => $data['area'],
                     'area' => $data['area'],
-                    'contact_phone' => $data['phone'],
-                    'contact_email' => $data['email'],
-                    'service_description' => $data['lab_services'] ?? null,
-                    'home_visit_available' => true,
-                    'starting_price' => $data['lab_price'] ?? null,
-                    'is_verified' => false,
+                    'photo_path' => $photoPath,
+                    'certificate_path' => $certificatePath,
                 ]);
-            }
 
-            if ($role === 'pharmacy') {
-                PharmacyProfile::create([
-                    'user_id' => $user->id,
-                    'organization_name' => $data['organization_name'],
-                    'pharmacy_address' => $data['pharmacy_address'],
-                    'governorate' => $data['governorate'],
-                    'city' => $data['area'],
-                    'area' => $data['area'],
-                    'contact_phone' => $data['phone'],
-                    'contact_email' => $data['email'],
-                    'delivery_available' => true,
-                    'is_verified' => false,
-                ]);
-            }
+                if ($role === 'provider') {
+                    ProviderProfile::create([
+                        'user_id' => $user->id,
+                        'service_name' => $data['service'] ?? 'رعاية كبار السن',
+                        'service_category' => self::SERVICE_CATEGORIES[$data['service'] ?? ''] ?? 'الرعاية المنزلية',
+                        'qualification' => $data['qualification'] ?? null,
+                        'university' => $data['university'] ?? null,
+                        'experience_years' => (int) ($data['experience'] ?? 0),
+                        'price' => $data['price'] ?? null,
+                        'price_unit' => $data['unit'] ?? null,
+                        'bio' => $data['bio'] ?? null,
+                        'verified' => false,
+                        'is_available' => true,
+                    ]);
+                }
 
-            return $user;
-        });
+                if ($role === 'lab') {
+                    LabProfile::create([
+                        'user_id' => $user->id,
+                        'organization_name' => $data['organization_name'],
+                        'lab_address' => $data['lab_address'],
+                        'governorate' => $data['governorate'],
+                        'city' => $data['area'],
+                        'area' => $data['area'],
+                        'contact_phone' => $data['phone'],
+                        'contact_email' => $data['email'],
+                        'service_description' => $data['lab_services'] ?? null,
+                        'home_visit_available' => true,
+                        'starting_price' => $data['lab_price'] ?? null,
+                        'is_verified' => false,
+                    ]);
+                }
+
+                if ($role === 'pharmacy') {
+                    PharmacyProfile::create([
+                        'user_id' => $user->id,
+                        'organization_name' => $data['organization_name'],
+                        'pharmacy_address' => $data['pharmacy_address'],
+                        'governorate' => $data['governorate'],
+                        'city' => $data['area'],
+                        'area' => $data['area'],
+                        'contact_phone' => $data['phone'],
+                        'contact_email' => $data['email'],
+                        'delivery_available' => true,
+                        'is_verified' => false,
+                    ]);
+                }
+
+                return $user;
+            });
+        } catch (\Throwable $error) {
+            foreach ([$photoPath, $certificatePath] as $path) {
+                if (is_string($path)) {
+                    $disk->delete($path);
+                }
+            }
+            throw $error;
+        }
 
         if ($role === 'customer') {
             Auth::login($user);

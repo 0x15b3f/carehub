@@ -180,6 +180,7 @@ class PageController extends Controller
                 'orders' => DB::table('pharmacy_orders')->where('pharmacy_user_id', $user->id)->orderByDesc('created_at')->get(),
             ],
             'admin-dashboard' => ['stats' => $this->adminStats()],
+            'portfolio' => ['portfolio' => config('carehub.portfolio', [])],
             'admin-users' => [
                 'users' => $this->adminUsers(),
                 'editUser' => $this->adminEditUser(),
@@ -274,7 +275,7 @@ class PageController extends Controller
         if ($type === '' || $type === 'service') {
             $query = DB::table('service_bookings as b')
                 ->leftJoin('users as p', 'p.id', '=', 'b.provider_user_id')
-                ->select('b.id', 'b.booking_code as code', 'b.service_name_snapshot as title', 'b.customer_name', 'b.phone', 'b.status', 'b.created_at', 'p.full_name as provider_name');
+                ->select('b.id', 'b.booking_code as code', 'b.service_name_snapshot as title', 'b.customer_name', 'b.phone', 'b.status', 'b.created_at', 'p.full_name as provider_name', 'b.price', 'b.payment_type', 'b.deposit_amount', 'b.payment_timing', 'b.defect_description', 'b.defect_size');
             $query = $search($query, ['b.booking_code', 'b.customer_name', 'b.phone', 'b.service_name_snapshot']);
             if ($status !== '') {
                 $query->where('b.status', $status);
@@ -303,6 +304,17 @@ class PageController extends Controller
             }
             $rows = $rows->merge($query->get()->map(fn ($row) => (array) $row + ['type' => 'pharmacy']));
         }
+
+        $serviceIds = $rows->where('type', 'service')->pluck('id')->all();
+        $photos = $serviceIds
+            ? DB::table('booking_photos')->whereIn('service_booking_id', $serviceIds)->orderBy('sort')->get()->groupBy('service_booking_id')
+            : collect();
+
+        $rows = $rows->map(function ($row) use ($photos) {
+            $row['photos'] = $row['type'] === 'service' ? ($photos[$row['id']] ?? collect())->pluck('id')->all() : [];
+
+            return $row;
+        });
 
         return $rows->sortByDesc('created_at')->values();
     }
@@ -439,13 +451,14 @@ class PageController extends Controller
         $row = $services[$index] ?? $services->first();
 
         if (! $row) {
-            return ['name' => 'خدمة منزلية', 'description' => 'اختر مقدم الخدمة بعد تحديد تفاصيل احتياجك.'];
+            return ['id' => null, 'price' => null, 'name' => 'خدمة منزلية', 'description' => 'اختر مقدم الخدمة بعد تحديد تفاصيل احتياجك.'];
         }
 
         return [
-            'id' => $row->id,
+            'id' => $row->is_active ? $row->id : null,
+            'price' => $row->is_active ? $row->default_price : null,
             'name' => $row->service_name,
-            'description' => ($row->description ?: 'خدمة منزلية موثوقة') . ' — السعر النهائي يظهر في ملف مقدم الخدمة قبل إرسال الطلب.',
+            'description' => $row->description ?: 'خدمة منزلية موثوقة',
         ];
     }
 
@@ -516,4 +529,3 @@ class PageController extends Controller
         ];
     }
 }
-

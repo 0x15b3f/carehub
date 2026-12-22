@@ -79,7 +79,12 @@
 <td>{{ $u->roleLabel() }}</td>
 <td><span class="status">{{ $u->statusLabel() }}</span></td>
 <td>
-@if(in_array($u->role, ['provider', 'lab', 'pharmacy'], true) && $u->status === 'pending')
+@if($u->needsApproval() && $u->certificate_path)
+<a class="btn outline" href="{{ route('admin.users.certificate', $u->public_id) }}">تنزيل الشهادة</a>
+@elseif($u->needsApproval() && $u->status === 'pending')
+<small class="muted">لا توجد شهادة مرفقة</small>
+@endif
+@if($u->needsApproval() && $u->status === 'pending')
 <form method="POST" action="{{ url('/admin/users/'.$u->public_id.'/status') }}" style="display:inline">
 @csrf
 <input type="hidden" name="status" value="approved">
