@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-title"><h1>الشكاوى والطوارئ</h1><p>متابعة شكاوى العملاء والطلبات الطارئة من مكان واحد.</p></div>
 <div class="sidebar-layout">
-<aside class="side"><b>الإدارة</b>
+<aside class="side"><div class="side-brand"><img src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="150" height="33"></div><b>الإدارة</b>
 <a href="admin-dashboard.html">لوحة التحكم</a><a href="admin-users.html">المستخدمون</a><a href="admin-services.html">الخدمات</a><a href="admin-orders.html">الطلبات</a><a class="active" href="admin-complaints.html">الشكاوى والطوارئ</a><a href="../index.html">تسجيل الخروج</a>
 </aside>
 <section>

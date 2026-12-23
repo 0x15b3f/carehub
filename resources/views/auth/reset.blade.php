@@ -4,7 +4,7 @@
 
 @section('content')
 <section class="form-card">
-<div class="service-icon">✓</div>
+<img class="auth-logo" src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="210" height="46">
 <span class="eyebrow">خطوة واحدة</span>
 <h1>تعيين كلمة مرور جديدة</h1>
 <p class="muted">اختر كلمة مرور جديدة لحسابك.</p>

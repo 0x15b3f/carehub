@@ -4,7 +4,7 @@
 
 @section('content')
 <section class="form-card">
-<div class="service-icon">♙</div>
+<img class="auth-logo" src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="210" height="46">
 <span class="eyebrow">مرحباً بعودتك</span>
 <h1>تسجيل الدخول</h1>
 <p class="muted">أدخل بياناتك للوصول إلى حسابك.</p>

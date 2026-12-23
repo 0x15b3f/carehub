@@ -3,7 +3,7 @@
 @section('title', 'لوحة مقدم الخدمة | CareHub')
 
 @section('content')
-<div class="page-title"><h1>لوحة مقدم الخدمة</h1><p>إدارة خدماتك ومتابعة طلبات العملاء.</p></div><div class="sidebar-layout"><aside class="side"><b>مقدم الخدمة</b><a class="active" href="provider-dashboard.html">لوحة التحكم</a><a href="provider-requests.html">الطلبات</a><a href="provider-profile.html">الملف الشخصي</a><a href="../index.html">تسجيل الخروج</a></aside><section>
+<div class="page-title"><h1>لوحة مقدم الخدمة</h1><p>إدارة خدماتك ومتابعة طلبات العملاء.</p></div><div class="sidebar-layout"><aside class="side"><div class="side-brand"><img src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="150" height="33"></div><b>مقدم الخدمة</b><a class="active" href="provider-dashboard.html">لوحة التحكم</a><a href="provider-requests.html">الطلبات</a><a href="provider-profile.html">الملف الشخصي</a><a href="../index.html">تسجيل الخروج</a></aside><section>
 <div class="panel">
 <h2>أهلاً {{ $user->full_name }}</h2>
 <p class="muted">تم تفعيل حسابك كمقدم خدمة على CareHub. هذه صفحة الترحيب فقط في هذه المرحلة.</p>

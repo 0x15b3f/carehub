@@ -3,7 +3,7 @@
 @section('title', 'طلبات الأدوية الواردة | CareHub')
 
 @section('content')
-<div class="page-title"><h1>طلبات الأدوية الواردة</h1><p>مراجعة طلبات العملاء وتأكيد التوفر والتجهيز والتوصيل.</p></div><div class="sidebar-layout"><aside class="side"><b>الصيدلية</b><a href="pharmacy-dashboard.html">لوحة الصيدلية</a><a href="pharmacy-orders.html">لوحة الطلبات</a></aside><section><div class="panel"><h2>الطلبات الواردة</h2><div id="pharmacyOrders">
+<div class="page-title"><h1>طلبات الأدوية الواردة</h1><p>مراجعة طلبات العملاء وتأكيد التوفر والتجهيز والتوصيل.</p></div><div class="sidebar-layout"><aside class="side"><div class="side-brand"><img src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="150" height="33"></div><b>الصيدلية</b><a href="pharmacy-dashboard.html">لوحة الصيدلية</a><a href="pharmacy-orders.html">لوحة الطلبات</a></aside><section><div class="panel"><h2>الطلبات الواردة</h2><div id="pharmacyOrders">
 @if($orders->isEmpty())
 <p class="muted">لا توجد طلبات مسندة إلى صيدليتك حتى الآن.</p>
 @else

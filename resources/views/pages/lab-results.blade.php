@@ -3,7 +3,7 @@
 @section('title', 'إدارة نتائج التحاليل | CareHub')
 
 @section('content')
-<div class="page-title"><h1>إدارة نتائج التحاليل</h1><p>إدخال نتائج التحاليل وربطها بالحجز وملف المريض.</p></div><div class="sidebar-layout"><aside class="side"><b>المعمل الطبي</b><a href="lab-dashboard.html">لوحة المعمل</a><a href="lab-bookings.html">حجوزات التحاليل</a><a href="lab-results.html">النتائج</a></aside><section><div class="panel"><h2>إضافة نتيجة تحليل</h2><form data-readonly><div class="field"><label>رقم الحجز</label><select name="bookingId" id="labBookingSelect" required>
+<div class="page-title"><h1>إدارة نتائج التحاليل</h1><p>إدخال نتائج التحاليل وربطها بالحجز وملف المريض.</p></div><div class="sidebar-layout"><aside class="side"><div class="side-brand"><img src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="150" height="33"></div><b>المعمل الطبي</b><a href="lab-dashboard.html">لوحة المعمل</a><a href="lab-bookings.html">حجوزات التحاليل</a><a href="lab-results.html">النتائج</a></aside><section><div class="panel"><h2>إضافة نتيجة تحليل</h2><form data-readonly><div class="field"><label>رقم الحجز</label><select name="bookingId" id="labBookingSelect" required>
 @forelse($bookings as $b)
 <option value="{{ $b->booking_code }}">{{ $b->booking_code }} — {{ $b->patient_name }}</option>
 @empty
