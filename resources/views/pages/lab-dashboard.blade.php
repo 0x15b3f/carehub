@@ -3,7 +3,7 @@
 @section('title', 'لوحة المعمل الطبي | CareHub')
 
 @section('content')
-<div class="page-title"><h1>لوحة المعمل الطبي</h1><p>متابعة حجوزات التحاليل وإدخال النتائج وربطها بملفات المرضى.</p></div><div class="sidebar-layout"><aside class="side"><div class="side-brand"><img src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="150" height="33"></div><b>المعمل الطبي</b><a class="active" href="lab-dashboard.html">لوحة المعمل</a><a href="lab-bookings.html">حجوزات التحاليل</a><a href="lab-results.html">النتائج</a></aside><section>
+<div class="page-title"><h1>لوحة المعمل الطبي</h1><p>متابعة حجوزات التحاليل وإدخال النتائج وربطها بملفات المرضى.</p></div><div class="sidebar-layout"><aside class="side"><b>المعمل الطبي</b><a class="active" href="lab-dashboard.html">لوحة المعمل</a><a href="lab-bookings.html">حجوزات التحاليل</a><a href="lab-results.html">النتائج</a></aside><section>
 @if($errors->any())<div class="notice" style="margin:0 0 12px;background:#fdecee;color:#a81727">{{ $errors->first() }}</div>@endif
 <div class="stats-grid" id="labStats">
 @foreach($stats as $s)

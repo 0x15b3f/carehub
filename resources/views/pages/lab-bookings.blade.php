@@ -3,7 +3,7 @@
 @section('title', 'حجوزات التحاليل | CareHub')
 
 @section('content')
-<div class="page-title"><h1>حجوزات التحاليل</h1><p>استقبال الطلبات وتأكيد الموعد أو رفضه وتحديث حالة السحب.</p></div><div class="sidebar-layout"><aside class="side"><div class="side-brand"><img src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="150" height="33"></div><b>المعمل الطبي</b><a href="lab-dashboard.html">لوحة المعمل</a><a href="lab-bookings.html">حجوزات التحاليل</a><a href="lab-results.html">النتائج</a></aside><section><div class="panel"><h2>طلبات حجز التحاليل</h2><div id="labBookings">
+<div class="page-title"><h1>حجوزات التحاليل</h1><p>استقبال الطلبات وتأكيد الموعد أو رفضه وتحديث حالة السحب.</p></div><div class="sidebar-layout"><aside class="side"><b>المعمل الطبي</b><a href="lab-dashboard.html">لوحة المعمل</a><a href="lab-bookings.html">حجوزات التحاليل</a><a href="lab-results.html">النتائج</a></aside><section><div class="panel"><h2>طلبات حجز التحاليل</h2><div id="labBookings">
 @if($bookings->isEmpty())
 <p class="muted">لا توجد حجوزات مسندة إلى معملك حتى الآن.</p>
 @else

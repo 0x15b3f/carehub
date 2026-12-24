@@ -9,7 +9,7 @@
 @endphp
 <header class="top">
 <nav class="nav">
-<a class="brand" href="{{ url('/') }}"><img class="brand-logo" src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="220" height="48"></a>
+<a class="brand" href="{{ url('/') }}"><img class="brand-logo" src="{{ asset('assets/carehub-logo.png') }}" alt="CareHub"></a>
 <div class="links">
 @foreach($nav as $link)
 <a class="{{ $link['class'] }}" href="{{ $link['url'] }}">{{ $link['label'] }}</a>

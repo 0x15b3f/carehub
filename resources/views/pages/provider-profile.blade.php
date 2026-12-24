@@ -3,7 +3,7 @@
 @section('title', 'ملف مقدم الخدمة | CareHub')
 
 @section('content')
-<div class="page-title"><h1>ملف مقدم الخدمة</h1><p>إدارة خدماتك ومتابعة طلبات العملاء.</p></div><div class="sidebar-layout"><aside class="side"><div class="side-brand"><img src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="150" height="33"></div><b>مقدم الخدمة</b><a href="provider-dashboard.html">لوحة التحكم</a><a href="provider-requests.html">الطلبات</a><a href="provider-profile.html">الملف الشخصي</a><a href="../index.html">تسجيل الخروج</a></aside><section><div class="panel"><form id="providerProfileForm" data-readonly><div id="providerProfileFields">
+<div class="page-title"><h1>ملف مقدم الخدمة</h1><p>إدارة خدماتك ومتابعة طلبات العملاء.</p></div><div class="sidebar-layout"><aside class="side"><b>مقدم الخدمة</b><a href="provider-dashboard.html">لوحة التحكم</a><a href="provider-requests.html">الطلبات</a><a href="provider-profile.html">الملف الشخصي</a><a href="../index.html">تسجيل الخروج</a></aside><section><div class="panel"><form id="providerProfileForm" data-readonly><div id="providerProfileFields">
 <div class="field"><label>الاسم بالكامل</label><input value="{{ $user->full_name }}" disabled></div>
 <div class="field"><label>البريد الإلكتروني (معرف الدخول)</label><input value="{{ $user->email }}" disabled></div>
 <div class="field"><label>رقم الهاتف</label><input value="{{ $user->phone }}" disabled></div>

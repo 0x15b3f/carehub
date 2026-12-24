@@ -4,7 +4,7 @@
 
 @section('content')
 <section class="form-card">
-<img class="auth-logo" src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="210" height="46">
+<div class="service-icon">＋</div>
 <span class="eyebrow">انضم إلى CareHub</span>
 <h1>إنشاء حساب جديد</h1>
 <p class="muted">أنشئ حسابك وابدأ في الاستفادة من خدماتنا.</p>

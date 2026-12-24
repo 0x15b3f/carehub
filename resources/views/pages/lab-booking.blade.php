@@ -18,7 +18,7 @@
 <p class="muted">لا توجد معامل معتمدة بعد.</p>
 @endforelse
 </div></div>
-<div class="sidebar-layout" style="margin-top:22px"><aside class="side"><div class="side-brand"><img src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="150" height="33"></div><b>العميل</b><a href="customer-dashboard.html">لوحة التحكم</a><a href="services.html">استعراض الخدمات</a><a href="providers.html">مقدمو الخدمات</a><a href="customer-orders.html">طلباتي</a><a href="lab-booking.html">حجز تحليل</a><a href="patient-reports.html">نتائج التحاليل</a></aside><section><div class="panel"><h2>إرسال طلب حجز تحليل</h2><p class="muted">اختر المعمل من القائمة أولاً، أو حدد أن الطلب لمعمل يتم ترشيحه لاحقاً.</p><form method="POST" action="{{ url('/bookings/lab') }}">@csrf
+<div class="sidebar-layout" style="margin-top:22px"><aside class="side"><b>العميل</b><a href="customer-dashboard.html">لوحة التحكم</a><a href="services.html">استعراض الخدمات</a><a href="providers.html">مقدمو الخدمات</a><a href="customer-orders.html">طلباتي</a><a href="lab-booking.html">حجز تحليل</a><a href="patient-reports.html">نتائج التحاليل</a></aside><section><div class="panel"><h2>إرسال طلب حجز تحليل</h2><p class="muted">اختر المعمل من القائمة أولاً، أو حدد أن الطلب لمعمل يتم ترشيحه لاحقاً.</p><form method="POST" action="{{ url('/bookings/lab') }}">@csrf
 @if($errors->any())<div class="notice" style="margin:0 0 12px;background:#fdecee;color:#a81727">{{ $errors->first() }}</div>@endif<div class="field"><label>المعمل المختار *</label><select name="labId" id="labSelect" required>
 <option value="">اختر المعمل</option>
 @foreach($labs as $lab)

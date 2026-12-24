@@ -4,7 +4,7 @@
 
 @section('content')
 <section class="form-card">
-<img class="auth-logo" src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="210" height="46">
+<div class="service-icon">↺</div>
 <span class="eyebrow">استعادة الحساب</span>
 <h1>استعادة كلمة المرور</h1>
 <p class="muted">اكتب البريد الإلكتروني المسجل على حسابك، وسنرسل لك رابطًا لتعيين كلمة مرور جديدة.</p>

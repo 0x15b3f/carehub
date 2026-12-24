@@ -3,7 +3,7 @@
 @section('title', 'التقارير ومراقبة الجودة | CareHub')
 
 @section('content')
-<div class="page-title"><h1>التقارير ومراقبة الجودة</h1><p>متابعة مؤشرات الحجوزات ونتائج المعامل وطلبات الأدوية والتقييمات.</p></div><div class="sidebar-layout"><aside class="side"><div class="side-brand"><img src="{{ asset('assets/carehub-logo.png') }}?v=2" alt="CareHub" width="150" height="33"></div><b>إدارة المنصة</b><a href="admin-dashboard.html">لوحة التحكم</a><a href="admin-users.html">المستخدمون</a><a href="admin-services.html">الخدمات</a><a href="admin-orders.html">الطلبات</a><a href="admin-complaints.html">الشكاوى والطوارئ</a><a href="admin-reports.html">التقارير والجودة</a></aside><section><div class="stats-grid" id="qualityStats">
+<div class="page-title"><h1>التقارير ومراقبة الجودة</h1><p>متابعة مؤشرات الحجوزات ونتائج المعامل وطلبات الأدوية والتقييمات.</p></div><div class="sidebar-layout"><aside class="side"><b>إدارة المنصة</b><a href="admin-dashboard.html">لوحة التحكم</a><a href="admin-users.html">المستخدمون</a><a href="admin-services.html">الخدمات</a><a href="admin-orders.html">الطلبات</a><a href="admin-complaints.html">الشكاوى والطوارئ</a><a href="admin-reports.html">التقارير والجودة</a></aside><section><div class="stats-grid" id="qualityStats">
 @foreach($stats as $s)
 <div class="stat"><strong>{{ $s['value'] }}</strong><span>{{ $s['label'] }}</span></div>
 @endforeach
